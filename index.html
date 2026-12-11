@@ -132,6 +132,21 @@ html[dir="rtl"] .drawer{transform:translateX(-104%)}
 .split b{font-family:var(--serif);font-size:15px;color:var(--gold2);font-weight:600;margin-inline-end:3px}
 .split i{color:rgba(233,210,154,.3);font-style:normal}
 .src{margin-top:9px;text-align:center;font-size:9.5px;letter-spacing:.04em;color:#7a7469}
+#msgbox{width:100%;resize:none;background:rgba(233,210,154,.04);border:1px solid var(--hair);
+  color:var(--text);font-family:var(--sans);font-size:12px;line-height:1.7;padding:9px 10px;border-radius:2px;outline:none}
+#msgbox:focus{border-color:rgba(233,210,154,.45)}
+#msgbox::placeholder{color:#6f6a61}
+.sendbtn{margin-top:8px;width:100%;padding:9px 12px;border:1px solid rgba(233,210,154,.4);
+  background:linear-gradient(180deg,rgba(201,162,39,.16),rgba(201,162,39,.06));color:#f4e8cd;
+  font-size:11.5px;letter-spacing:.03em;border-radius:2px;transition:.25s}
+.sendbtn:hover{border-color:var(--gold2);background:linear-gradient(180deg,rgba(201,162,39,.28),rgba(201,162,39,.1))}
+.msgnote{margin-top:8px;font-size:10px;line-height:1.8;color:#7a7469}
+.sentlist{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.sent{display:flex;gap:8px;align-items:baseline;font-size:11px;color:#bdb6a9;
+  border-inline-start:1px solid rgba(201,162,39,.35);padding-inline-start:8px}
+.sent .t{color:rgba(233,210,154,.7);font-size:10px;flex:0 0 auto}
+.sentempty{font-size:10.5px;color:#6f6a61;margin-top:8px}
+.sentnote{margin-top:6px;font-size:10.5px;color:rgba(233,210,154,.85)}
 ul.checks{margin:0;padding:0;list-style:none}
 ul.checks li{position:relative;padding-inline-start:15px;font-size:12px;line-height:1.9;color:#bdb6a9}
 ul.checks li:before{content:'';position:absolute;inset-inline-start:2px;top:11px;width:4px;height:4px;
@@ -1082,7 +1097,7 @@ function setupRenderer() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.36;
+  renderer.toneMappingExposure = 1.5;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   document.getElementById('stage').appendChild(renderer.domElement);
@@ -1090,12 +1105,12 @@ function setupRenderer() {
 }
 
 function setupLights() {
-  scene.add(new THREE.HemisphereLight(0x24242f, 0x0a0a10, 0.38));
-  const amb = new THREE.DirectionalLight(0xffe8c8, 0.16);
+  scene.add(new THREE.HemisphereLight(0x2c2c3a, 0x0c0c12, 0.95));
+  const amb = new THREE.DirectionalLight(0xffe8c8, 0.45);
   amb.position.set(2.5, 6, 7);
   scene.add(amb);
 
-  const key = new THREE.SpotLight(0xffe0b4, 62, 36, 0.95, 1, 1.7);
+  const key = new THREE.SpotLight(0xffe0b4, 105, 36, 0.95, 1, 1.7);
   key.position.set(-3.2, 8.2, 1.2);
   key.target.position.set(0, 0.3, -3.8);
   key.castShadow = true;
@@ -1107,12 +1122,12 @@ function setupLights() {
   key.shadow.radius = 2.5;
   scene.add(key, key.target);
 
-  const fill = new THREE.SpotLight(0xffd9a8, 30, 30, 1.1, 1, 1.8);
+  const fill = new THREE.SpotLight(0xffd9a8, 58, 30, 1.1, 1, 1.8);
   fill.position.set(4.6, 7.4, 0.6);
   fill.target.position.set(0, 0.3, -3.8);
   scene.add(fill, fill.target);
 
-  const rim = new THREE.PointLight(0xffc98a, 18, 16, 2);
+  const rim = new THREE.PointLight(0xffc98a, 26, 16, 2);
   rim.position.set(0, 2.5, -9.4);
   scene.add(rim);
 
@@ -1375,6 +1390,42 @@ function countersFor(agent) {
   return [['أدوات متأكد منها', dash(c.kept)], ['دفعات', dash(c.passes)], ['آخر تقرير', timeAr(c.last_report_at)]];
 }
 
+const OUTBOX_KEY = 'm19ag_outbox';
+
+function loadOutbox() {
+  try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); } catch (e) { return []; }
+}
+
+function saveOutbox(list) {
+  try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(list.slice(-60))); } catch (e) {}
+}
+
+function sentHtml(agent) {
+  const mine = loadOutbox().filter((m) => m.agent === agent.id).slice(-3).reverse();
+  if (!mine.length) return '<div class="sentempty">مفيش رسائل بعتها للوكيل ده من المتصفح ده.</div>';
+  return mine.map((m) => `<div class="sent"><span class="t">${esc(m.time)}</span><span class="x">${esc(m.body)}</span></div>`).join('');
+}
+
+function sendMessage(agent) {
+  const box = document.getElementById('msgbox');
+  const body = (box.value || '').trim();
+  if (!body) { box.focus(); return; }
+  const text = `M19 AG → ${agent.name_ar}: ${body}`;
+  const now = new Date();
+  const time = new Intl.DateTimeFormat('ar-EG', {
+    hour: '2-digit', minute: '2-digit', hour12: true, timeZone: TZ,
+  }).format(now);
+  const list = loadOutbox();
+  list.push({ agent: agent.id, body, text, time, at: now.toISOString() });
+  saveOutbox(list);
+  window.open(`https://wa.me/201061119226?text=${encodeURIComponent(text)}`, '_blank');
+  box.value = '';
+  const host = document.getElementById('sentlist');
+  if (host) host.innerHTML = sentHtml(agent);
+  const note = document.getElementById('sentnote');
+  if (note) note.textContent = 'اتسجلت، وواتساب اتفتح بالرسالة جاهزة للإرسال.';
+}
+
 function renderDrawer(agent) {
   const running = agent.status === 'running';
   const cells = countersFor(agent).map(([k, v]) => {
@@ -1424,9 +1475,23 @@ function renderDrawer(agent) {
         </ul>
         ${file}
       </div>
+      <div class="dsec">
+        <h4>ابعت رسالة للوكيل</h4>
+        <textarea id="msgbox" rows="2" placeholder="اكتب رسالتك للوكيل…"></textarea>
+        <button class="sendbtn" id="msgsend">ابعتها على واتساب</button>
+        <div class="msgnote">الرسالة بتروح لـ Instinct على واتساب الأول، وهو اللي بيوصّلها للوكيل. مفيش اتصال مباشر بين الصفحة والوكيل.</div>
+        <div class="sentlist" id="sentlist">${sentHtml(agent)}</div>
+        <div class="sentnote" id="sentnote"></div>
+      </div>
       <div class="dfoot">اللي مكتوب «—» معناه مفيش رقم متأكد منه لسه، مش صفر.<br>الحالة من status.json · ${esc(stampAr(S.data && S.data.snapshot_at))}</div>
     </div>`;
   $('#dclose').addEventListener('click', deselect);
+  const send = $('#msgsend');
+  if (send) send.addEventListener('click', () => sendMessage(agent));
+  const box = $('#msgbox');
+  if (box) box.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); sendMessage(agent); }
+  });
 }
 
 function select(desk) {
