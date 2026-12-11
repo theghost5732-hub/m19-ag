@@ -1,0 +1,252 @@
+{
+  "company": "M19 AG",
+  "title_ar": "غرفة عمليات الوكلاء",
+  "subtitle_ar": "محاكاة الشركة · الدفعة الأولى",
+  "snapshot_at": "2026-12-11T10:57:00+02:00",
+  "snapshot_note_ar": "الحالة متقراة من سجلات الوكلاء نفسها الساعة ١٠:٥٧ ص. مش بث مباشر.",
+  "cadence_ar": "دفعة كل ساعة",
+  "per_pass": 50,
+  "counts": {
+    "agents": 10,
+    "harvest": 5,
+    "audit": 5
+  },
+  "honesty_ar": "المشهد تمثيل بصري للوكلاء العشرة الحقيقيين. كل رقم في الصفحة بيتقرا من status.json، وأي رقم مش متأكد منه بيتعرض «—» مش رقم مخترع.",
+  "agents": [
+    {
+      "id": "harvest-ai",
+      "seat": 1,
+      "kind": "harvest",
+      "name_ar": "جمع · الذكاء الاصطناعي والوكلاء",
+      "short_ar": "الذكاء الاصطناعي",
+      "micro": "HARVEST · AI & AGENTS",
+      "desc_ar": "بيدور على أدوات MIT وApache وBSD في الذكاء الاصطناعي والوكلاء وRAG وأدوات الموديلات، ويقرا الترخيص من ملف الريبو نفسه.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE جوه الريبو",
+        "٥٠ أداة متأكد منها في الدفعة",
+        "كل ساعة"
+      ],
+      "created_at": "2026-12-11T10:55:16+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "kept": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "harvest-hardware",
+      "seat": 2,
+      "kind": "harvest",
+      "name_ar": "جمع · الهاردوير والروبوتات",
+      "short_ar": "هاردوير وروبوتات",
+      "micro": "HARVEST · HARDWARE & ROBOTICS",
+      "desc_ar": "إمبيدد ومايكروكنترولر وIoT وروبوتات وفيرموير وإلكترونيات وحساسات وطابعات 3D.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE جوه الريبو",
+        "٥٠ أداة متأكد منها في الدفعة",
+        "كل ساعة"
+      ],
+      "created_at": "2026-12-11T10:55:17+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "kept": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "harvest-science",
+      "seat": 3,
+      "kind": "harvest",
+      "name_ar": "جمع · العلوم والهندسة",
+      "short_ar": "علوم وهندسة",
+      "micro": "HARVEST · SCIENCE & ENGINEERING",
+      "desc_ar": "علوم ورياضيات ومحاكاة وطب وتعليم وفلوس وزراعة وطاقة وGIS وقانون ولوجستيكس.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE جوه الريبو",
+        "٥٠ أداة متأكد منها في الدفعة",
+        "كل ساعة"
+      ],
+      "created_at": "2026-12-11T10:52:59+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "kept": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "harvest-web",
+      "seat": 4,
+      "kind": "harvest",
+      "name_ar": "جمع · الويب وأدوات المطورين",
+      "short_ar": "ويب وأدوات",
+      "micro": "HARVEST · WEB & DEVTOOLS",
+      "desc_ar": "ويب وموبايل وباك اند وقواعد بيانات وdevtools وdevops وتستنج وأمن ورصد.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE جوه الريبو",
+        "٥٠ أداة متأكد منها في الدفعة",
+        "كل ساعة"
+      ],
+      "created_at": "2026-12-11T10:53:00+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "kept": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "harvest-media",
+      "seat": 5,
+      "kind": "harvest",
+      "name_ar": "جمع · الميديا والإبداع",
+      "short_ar": "ميديا و3D",
+      "micro": "HARVEST · MEDIA & CREATIVE",
+      "desc_ar": "مونتاج وترميز فيديو وصوت ومزيكا وصورة و3D وCAD وأنيميشن ومحركات ألعاب وتصميم وترجمة.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE جوه الريبو",
+        "٥٠ أداة متأكد منها في الدفعة",
+        "كل ساعة"
+      ],
+      "created_at": "2026-12-11T10:53:08+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "kept": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "audit-ai",
+      "seat": 6,
+      "kind": "audit",
+      "name_ar": "مراجعة · الذكاء الاصطناعي والوكلاء",
+      "short_ar": "مراجعة AI",
+      "micro": "AUDIT · AI & AGENTS",
+      "desc_ar": "بيراجع كل أداة: الترخيص الحقيقي، الثغرات المعروفة، وآخر إصدار، ويطلع حكم: ينفع / بحذر / ابعد.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE مش من البادج",
+        "ثغرات: GitHub Advisories وOSV",
+        "آخر إصدار وحالة الصيانة",
+        "حكم مكتوب بسبب"
+      ],
+      "created_at": "2026-12-11T10:55:18+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "audited": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "audit-hardware",
+      "seat": 7,
+      "kind": "audit",
+      "name_ar": "مراجعة · الهاردوير والروبوتات",
+      "short_ar": "مراجعة هاردوير",
+      "micro": "AUDIT · HARDWARE & ROBOTICS",
+      "desc_ar": "نفس المراجعة على الإمبيدد والروبوتات والفيرموير والمكتبات اللي الناس بتستخدمها فعلاً.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE مش من البادج",
+        "ثغرات: GitHub Advisories وOSV",
+        "آخر إصدار وحالة الصيانة",
+        "حكم مكتوب بسبب"
+      ],
+      "created_at": "2026-12-11T10:55:19+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "audited": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "audit-science",
+      "seat": 8,
+      "kind": "audit",
+      "name_ar": "مراجعة · العلوم والهندسة",
+      "short_ar": "مراجعة علوم",
+      "micro": "AUDIT · SCIENCE & ENGINEERING",
+      "desc_ar": "المراجعة على العلوم والهندسة والطب والتعليم والفلوس وGIS.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE مش من البادج",
+        "ثغرات: GitHub Advisories وOSV",
+        "آخر إصدار وحالة الصيانة",
+        "حكم مكتوب بسبب"
+      ],
+      "created_at": "2026-12-11T10:55:20+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "audited": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "audit-web",
+      "seat": 9,
+      "kind": "audit",
+      "name_ar": "مراجعة · الويب وأدوات المطورين",
+      "short_ar": "مراجعة ويب",
+      "micro": "AUDIT · WEB & DEVTOOLS",
+      "desc_ar": "المراجعة على الويب والموبايل والباك اند وقواعد البيانات وdevops والأمن.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE مش من البادج",
+        "ثغرات: GitHub Advisories وOSV",
+        "آخر إصدار وحالة الصيانة",
+        "حكم مكتوب بسبب"
+      ],
+      "created_at": "2026-12-11T10:55:21+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "audited": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "audit-media",
+      "seat": 10,
+      "kind": "audit",
+      "name_ar": "مراجعة · الميديا والإبداع",
+      "short_ar": "مراجعة ميديا",
+      "micro": "AUDIT · MEDIA & CREATIVE",
+      "desc_ar": "المراجعة على أدوات الفيديو والصوت والصورة و3D والتصميم والألعاب.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE مش من البادج",
+        "ثغرات: GitHub Advisories وOSV",
+        "آخر إصدار وحالة الصيانة",
+        "حكم مكتوب بسبب"
+      ],
+      "created_at": "2026-12-11T10:55:27+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "audited": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    }
+  ]
+}

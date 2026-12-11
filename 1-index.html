@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040406">
+<meta name="description" content="M19 AG — محاكاة 3D لغرفة عمليات الوكلاء العشرة.">
+<title>M19 AG · غرفة العمليات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>:root{
+  --ink:#040406;
+  --panel:#0a0a0d;
+  --gold:#c9a227;
+  --gold2:#e9d29a;
+  --gold-dim:rgba(201,162,39,.24);
+  --hair:rgba(233,210,154,.14);
+  --text:#efe9dd;
+  --muted:#8d887e;
+  --sans:'IBM Plex Sans Arabic',system-ui,'Segoe UI',sans-serif;
+  --serif:'Cormorant Garamond',Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--text);
+  font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%}
+
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(118% 88% at 50% 44%,rgba(0,0,0,0) 38%,rgba(0,0,0,.5) 76%,rgba(0,0,0,.88) 100%)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='.55'/></svg>")}
+
+/* ---------- top bar ---------- */
+.top{position:fixed;inset-inline:0;top:0;z-index:6;display:flex;align-items:flex-start;
+  justify-content:space-between;gap:16px;padding:20px 26px 0;pointer-events:none}
+.brand{pointer-events:auto}
+.brand .mark{font-family:var(--serif);font-size:23px;letter-spacing:.34em;font-weight:500;
+  color:var(--gold2);line-height:1;text-transform:uppercase}
+.brand .mark b{font-weight:600;color:#fff8e8}
+.brand .sub{margin-top:7px;font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+.brand .rule{margin-top:10px;height:1px;width:120px;
+  background:linear-gradient(90deg,var(--gold-dim),transparent)}
+.snap{pointer-events:auto;text-align:left;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--hair);
+  border-radius:2px;background:rgba(10,10,13,.55);backdrop-filter:blur(8px);
+  font-size:11px;color:var(--text);letter-spacing:.01em;white-space:nowrap}
+.chip .led{width:5px;height:5px;border-radius:50%;background:var(--gold2);
+  box-shadow:0 0 0 0 rgba(233,210,154,.55);animation:led 2.6s ease-out infinite}
+.chip.err .led{background:#b4553f;box-shadow:none;animation:none}
+.chip.err{color:#e7c3b8;border-color:rgba(180,85,63,.4)}
+@keyframes led{0%{box-shadow:0 0 0 0 rgba(233,210,154,.5)}70%{box-shadow:0 0 0 7px rgba(233,210,154,0)}100%{box-shadow:0 0 0 0 rgba(233,210,154,0)}}
+.chip .lbl2{color:var(--muted);font-size:10px;letter-spacing:.06em}
+.iconbtn{width:30px;height:30px;border:1px solid var(--hair);border-radius:50%;display:grid;place-items:center;
+  color:var(--gold2);background:rgba(10,10,13,.5);backdrop-filter:blur(8px);transition:.25s}
+.iconbtn:hover{border-color:rgba(233,210,154,.45);background:rgba(22,19,12,.7)}
+.iconbtn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4}
+.iconbtn.spin svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.snaprow{display:flex;align-items:center;gap:8px}
+
+/* ---------- floating name labels ---------- */
+#labels{position:fixed;inset:0;z-index:5;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;
+  text-align:center;padding:3px 7px 4px;border-radius:2px;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(8,8,11,.5),rgba(8,8,11,.22));
+  border:1px solid rgba(233,210,154,.15);backdrop-filter:blur(7px);
+  transition:border-color .3s,background .3s,opacity .35s,box-shadow .3s;opacity:0}
+.lbl.in{opacity:1}
+.lbl:after{content:'';position:absolute;left:50%;top:100%;width:1px;height:14px;
+  background:linear-gradient(180deg,rgba(233,210,154,.45),rgba(233,210,154,0))}
+.lbl .nm{font-size:9px;font-weight:600;letter-spacing:.01em;color:#f2ecdf;display:flex;align-items:center;gap:6px;justify-content:center}
+.lbl .mi{margin-top:2px;font-size:7px;letter-spacing:.18em;color:rgba(201,162,39,.62);opacity:0;transition:opacity .3s}
+.lbl:hover .mi,.lbl.on .mi{opacity:1}
+.lbl .dot{width:3px;height:3px;border-radius:50%;background:var(--gold2);flex:0 0 auto;
+  animation:led 2.6s ease-out infinite}
+.lbl.idle .dot{background:#5c574d;animation:none}
+.lbl:hover,.lbl.on{border-color:rgba(233,210,154,.5);background:linear-gradient(180deg,rgba(26,22,13,.92),rgba(12,11,7,.6));
+  box-shadow:0 8px 30px -12px rgba(201,162,39,.5)}
+.lbl.hide{opacity:0!important;pointer-events:none}
+
+/* ---------- bottom legend ---------- */
+.legend{position:fixed;inset-inline:0;bottom:0;z-index:6;display:flex;justify-content:center;
+  padding:0 18px 22px;pointer-events:none;transition:opacity .4s,transform .4s}
+.legend .bar{pointer-events:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;
+  padding:10px 16px;border:1px solid var(--hair);border-radius:2px;background:rgba(8,8,11,.62);
+  backdrop-filter:blur(10px);font-size:11px;color:var(--muted);letter-spacing:.02em}
+.legend .bar b{color:var(--text);font-weight:600}
+.legend .sep{width:1px;height:12px;background:var(--hair)}
+.legend .hint{color:rgba(233,210,154,.72)}
+body.sheet-open .legend{opacity:0;transform:translateY(14px);pointer-events:none}
+
+/* ---------- drawer ---------- */
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:378px;max-width:92vw;z-index:8;
+  background:linear-gradient(180deg,#0b0b0f 0%,#07070a 60%,#050507 100%);
+  border-inline-start:1px solid var(--hair);
+  box-shadow:-30px 0 80px -40px rgba(0,0,0,.9);
+  transform:translateX(-104%);transition:transform .46s cubic-bezier(.2,.85,.2,1);
+  display:flex;flex-direction:column;padding:26px 26px 22px;overflow:hidden}
+html[dir="rtl"] .drawer{transform:translateX(-104%)}
+.drawer.open{transform:translateX(0)!important}
+.drawer:before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(233,210,154,.5),transparent)}
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dnum{font-family:var(--serif);font-size:44px;line-height:.9;color:rgba(233,210,154,.34);font-weight:500}
+.dclose{width:32px;height:32px;border:1px solid var(--hair);border-radius:50%;display:grid;place-items:center;
+  color:var(--muted);transition:.25s;flex:0 0 auto}
+.dclose:hover{color:var(--gold2);border-color:rgba(233,210,154,.45)}
+.dclose svg{width:11px;height:11px;stroke:currentColor;stroke-width:1.6;fill:none}
+.dname{margin-top:16px;font-size:19px;font-weight:600;line-height:1.35;letter-spacing:.01em}
+.dmicro{margin-top:7px;font-size:9px;letter-spacing:.22em;color:rgba(201,162,39,.8)}
+.dstatus{margin-top:14px;display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:2px;
+  border:1px solid rgba(233,210,154,.22);background:rgba(233,210,154,.05);font-size:11px;color:#efe4c9}
+.dstatus .dot{width:4px;height:4px;border-radius:50%;background:var(--gold2);animation:led 2.6s ease-out infinite}
+.dstatus.off{border-color:rgba(255,255,255,.09);color:var(--muted);background:rgba(255,255,255,.02)}
+.dstatus.off .dot{background:#5c574d;animation:none}
+.dbody{margin-top:20px;overflow-y:auto;overflow-x:hidden;flex:1;padding-inline-end:2px;scrollbar-width:thin}
+.dbody::-webkit-scrollbar{width:3px}
+.dbody::-webkit-scrollbar-thumb{background:rgba(233,210,154,.2)}
+.ddesc{font-size:12.5px;line-height:1.95;color:#cfc8bb}
+.dsec{margin-top:22px}
+.dsec h4{margin:0 0 10px;font-size:9.5px;letter-spacing:.2em;color:rgba(201,162,39,.75);font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hair);border:1px solid var(--hair)}
+.cell{background:#0a0a0e;padding:11px 9px 12px;text-align:center}
+.cell .k{font-size:9px;color:var(--muted);letter-spacing:.02em}
+.cell .v{margin-top:6px;font-family:var(--serif);font-size:21px;line-height:1;color:var(--gold2);font-weight:500}
+.cell .v.dash{color:rgba(233,210,154,.35)}
+ul.checks{margin:0;padding:0;list-style:none}
+ul.checks li{position:relative;padding-inline-start:15px;font-size:12px;line-height:1.9;color:#bdb6a9}
+ul.checks li:before{content:'';position:absolute;inset-inline-start:2px;top:11px;width:4px;height:4px;
+  border:1px solid rgba(201,162,39,.7);transform:rotate(45deg)}
+.dfoot{margin-top:18px;padding-top:14px;border-top:1px solid var(--hair);font-size:10.5px;line-height:1.8;color:#6f6a61}
+.dlink{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;color:var(--gold2);
+  text-decoration:none;border-bottom:1px solid rgba(233,210,154,.3);padding-bottom:1px}
+.dlink:hover{border-color:var(--gold2)}
+
+/* ---------- roster (mobile) ---------- */
+.roster{position:fixed;inset-inline:0;bottom:0;z-index:7;display:none;gap:8px;padding:10px 12px 14px;
+  overflow-x:auto;scrollbar-width:none;background:linear-gradient(0deg,rgba(4,4,6,.94),rgba(4,4,6,0))}
+.roster::-webkit-scrollbar{display:none}
+.rchip{flex:0 0 auto;padding:8px 12px;border:1px solid var(--hair);border-radius:2px;
+  background:rgba(9,9,12,.8);font-size:11px;color:#cfc8bb;white-space:nowrap}
+.rchip.on{border-color:rgba(233,210,154,.5);color:#fff8e8;background:rgba(26,22,13,.9)}
+
+/* ---------- info sheet ---------- */
+.info{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:22px;
+  background:rgba(3,3,5,.72);backdrop-filter:blur(6px)}
+.info.open{display:grid}
+.info .card{max-width:430px;border:1px solid var(--hair);background:linear-gradient(180deg,#0c0c11,#07070a);
+  padding:26px;border-radius:2px}
+.info h3{margin:0 0 12px;font-family:var(--serif);font-size:19px;letter-spacing:.08em;color:var(--gold2);font-weight:500}
+.info p{margin:0 0 12px;font-size:12.5px;line-height:2;color:#c8c1b4}
+.info code{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--gold2);
+  background:rgba(233,210,154,.07);padding:1px 5px;border-radius:2px}
+.info .x{float:left;color:var(--muted);font-size:11px;border-bottom:1px solid var(--hair)}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:20;background:#040406;display:grid;place-items:center;
+  transition:opacity .9s ease .1s,visibility .9s}
+#intro.gone{opacity:0;visibility:hidden}
+#intro .m{font-family:var(--serif);font-size:26px;letter-spacing:.4em;color:var(--gold2);
+  animation:rise 1.4s ease both}
+#intro .t{margin-top:12px;text-align:center;font-size:11px;letter-spacing:.14em;color:#6f6a61;
+  animation:rise 1.4s ease .12s both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px),(max-aspect-ratio:1/1){
+  .top{padding:14px 16px 0}
+  .brand .mark{font-size:18px;letter-spacing:.3em}
+  .brand .sub{font-size:10px;margin-top:5px}
+  .brand .rule{width:74px;margin-top:7px}
+  .snap{gap:6px}
+  .chip{padding:6px 9px;font-size:10px}
+  .chip .lbl2{font-size:9px}
+  .legend{display:none}
+  .roster{display:flex}
+  .lbl{padding:5px 8px 6px}
+  .lbl .nm{font-size:10px}
+  .lbl .mi{display:none}
+  .lbl:after{height:14px}
+  .drawer{top:auto;bottom:0;inset-inline:0;width:100%;max-width:100%;height:auto;max-height:66vh;
+    border-inline-start:0;border-top:1px solid rgba(233,210,154,.3);border-radius:6px 6px 0 0;
+    transform:translateY(103%)!important;padding:8px 18px 18px;
+    box-shadow:0 -30px 70px -30px rgba(0,0,0,.95)}
+  .drawer.open{transform:translateY(0)!important}
+  .drawer:before{inset-inline-start:0;top:0;bottom:auto;width:100%;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(233,210,154,.45),transparent)}
+  .drawer:after{content:'';position:absolute;top:7px;left:50%;transform:translateX(-50%);
+    width:34px;height:2px;background:rgba(233,210,154,.25);border-radius:2px}
+  .dhead{margin-top:10px}
+  .dnum{font-size:30px}
+  .dname{margin-top:10px;font-size:16px}
+  .dbody{margin-top:14px}
+  .ddesc{font-size:12px;line-height:1.85}
+  body.sheet-open .roster{opacity:0;pointer-events:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .chip .led,.lbl .dot,.dstatus .dot{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="vignette"></div>
+<div class="grain"></div>
+<div id="labels"></div>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark"><b>M19</b> AG</div>
+    <div class="sub">غرفة عمليات الوكلاء · محاكاة</div>
+    <div class="rule"></div>
+  </div>
+  <div class="snap">
+    <div class="snaprow">
+      <button class="iconbtn" id="info" aria-label="عن المشهد">
+        <svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.6"/><path d="M7 6.2v4M7 4.2v.1"/></svg>
+      </button>
+      <button class="iconbtn" id="refresh" aria-label="تحديث">
+        <svg viewBox="0 0 14 14"><path d="M12 7a5 5 0 1 1-1.6-3.7"/><path d="M12 1.6V4.4H9.2"/></svg>
+      </button>
+    </div>
+    <div class="chip" id="snapchip"><span class="led"></span><span class="lbl2" id="snapstate">آخر تحديث</span><span id="stamp">—</span></div>
+  </div>
+</header>
+
+<div class="legend"><div class="bar" id="legend"></div></div>
+<div class="roster" id="roster"></div>
+<aside class="drawer" id="drawer"></aside>
+
+<div class="info" id="infosheet">
+  <div class="card">
+    <h3>عن المشهد</h3>
+    <p id="honesty">—</p>
+    <p id="snapnote">—</p>
+    <p>الصفحة بتقرا <code>status.json</code> اللي جنبها كل ٦٠ ثانية. لو الملف اتحدّث، دوس ⟳ أو استنى دقيقة، والمشهد بياخد الأرقام الجديدة من غير ما تتبني الصفحة من الأول.</p>
+    <button class="x" id="infoclose">إغلاق</button>
+  </div>
+</div>
+
+<div id="intro"><div><div class="m">M19 AG</div><div class="t">غرفة العمليات · الدفعة الأولى</div></div></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
+</script>
+<script type="module">import * as THREE from 'three';
+
+/* ------------------------------------------------------------------ *
+ *  M19 AG — 3D operations room
+ *  The scene is a rendering of ten real agents. Every number on the
+ *  page is read from status.json; anything unverified renders as "—".
+ * ------------------------------------------------------------------ */
+
+const FALLBACK = {
+  "company": "M19 AG",
+  "title_ar": "غرفة عمليات الوكلاء",
+  "subtitle_ar": "محاكاة الشركة · الدفعة الأولى",
+  "snapshot_at": "2026-12-11T10:57:00+02:00",
+  "snapshot_note_ar": "الحالة متقراة من سجلات الوكلاء نفسها الساعة ١٠:٥٧ ص. مش بث مباشر.",
+  "cadence_ar": "دفعة كل ساعة",
+  "per_pass": 50,
+  "counts": {
+    "agents": 10,
+    "harvest": 5,
+    "audit": 5
+  },
+  "honesty_ar": "المشهد تمثيل بصري للوكلاء العشرة الحقيقيين. كل رقم في الصفحة بيتقرا من status.json، وأي رقم مش متأكد منه بيتعرض «—» مش رقم مخترع.",
+  "agents": [
+    {
+      "id": "harvest-ai",
+      "seat": 1,
+      "kind": "harvest",
+      "name_ar": "جمع · الذكاء الاصطناعي والوكلاء",
+      "short_ar": "الذكاء الاصطناعي",
+      "micro": "HARVEST · AI & AGENTS",
+      "desc_ar": "بيدور على أدوات MIT وApache وBSD في الذكاء الاصطناعي والوكلاء وRAG وأدوات الموديلات، ويقرا الترخيص من ملف الريبو نفسه.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE جوه الريبو",
+        "٥٠ أداة متأكد منها في الدفعة",
+        "كل ساعة"
+      ],
+      "created_at": "2026-12-11T10:55:16+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "kept": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "harvest-hardware",
+      "seat": 2,
+      "kind": "harvest",
+      "name_ar": "جمع · الهاردوير والروبوتات",
+      "short_ar": "هاردوير وروبوتات",
+      "micro": "HARVEST · HARDWARE & ROBOTICS",
+      "desc_ar": "إمبيدد ومايكروكنترولر وIoT وروبوتات وفيرموير وإلكترونيات وحساسات وطابعات 3D.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE جوه الريبو",
+        "٥٠ أداة متأكد منها في الدفعة",
+        "كل ساعة"
+      ],
+      "created_at": "2026-12-11T10:55:17+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "kept": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "harvest-science",
+      "seat": 3,
+      "kind": "harvest",
+      "name_ar": "جمع · العلوم والهندسة",
+      "short_ar": "علوم وهندسة",
+      "micro": "HARVEST · SCIENCE & ENGINEERING",
+      "desc_ar": "علوم ورياضيات ومحاكاة وطب وتعليم وفلوس وزراعة وطاقة وGIS وقانون ولوجستيكس.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE جوه الريبو",
+        "٥٠ أداة متأكد منها في الدفعة",
+        "كل ساعة"
+      ],
+      "created_at": "2026-12-11T10:52:59+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "kept": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "harvest-web",
+      "seat": 4,
+      "kind": "harvest",
+      "name_ar": "جمع · الويب وأدوات المطورين",
+      "short_ar": "ويب وأدوات",
+      "micro": "HARVEST · WEB & DEVTOOLS",
+      "desc_ar": "ويب وموبايل وباك اند وقواعد بيانات وdevtools وdevops وتستنج وأمن ورصد.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE جوه الريبو",
+        "٥٠ أداة متأكد منها في الدفعة",
+        "كل ساعة"
+      ],
+      "created_at": "2026-12-11T10:53:00+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "kept": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "harvest-media",
+      "seat": 5,
+      "kind": "harvest",
+      "name_ar": "جمع · الميديا والإبداع",
+      "short_ar": "ميديا و3D",
+      "micro": "HARVEST · MEDIA & CREATIVE",
+      "desc_ar": "مونتاج وترميز فيديو وصوت ومزيكا وصورة و3D وCAD وأنيميشن ومحركات ألعاب وتصميم وترجمة.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE جوه الريبو",
+        "٥٠ أداة متأكد منها في الدفعة",
+        "كل ساعة"
+      ],
+      "created_at": "2026-12-11T10:53:08+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "kept": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "audit-ai",
+      "seat": 6,
+      "kind": "audit",
+      "name_ar": "مراجعة · الذكاء الاصطناعي والوكلاء",
+      "short_ar": "مراجعة AI",
+      "micro": "AUDIT · AI & AGENTS",
+      "desc_ar": "بيراجع كل أداة: الترخيص الحقيقي، الثغرات المعروفة، وآخر إصدار، ويطلع حكم: ينفع / بحذر / ابعد.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE مش من البادج",
+        "ثغرات: GitHub Advisories وOSV",
+        "آخر إصدار وحالة الصيانة",
+        "حكم مكتوب بسبب"
+      ],
+      "created_at": "2026-12-11T10:55:18+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "audited": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "audit-hardware",
+      "seat": 7,
+      "kind": "audit",
+      "name_ar": "مراجعة · الهاردوير والروبوتات",
+      "short_ar": "مراجعة هاردوير",
+      "micro": "AUDIT · HARDWARE & ROBOTICS",
+      "desc_ar": "نفس المراجعة على الإمبيدد والروبوتات والفيرموير والمكتبات اللي الناس بتستخدمها فعلاً.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE مش من البادج",
+        "ثغرات: GitHub Advisories وOSV",
+        "آخر إصدار وحالة الصيانة",
+        "حكم مكتوب بسبب"
+      ],
+      "created_at": "2026-12-11T10:55:19+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "audited": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "audit-science",
+      "seat": 8,
+      "kind": "audit",
+      "name_ar": "مراجعة · العلوم والهندسة",
+      "short_ar": "مراجعة علوم",
+      "micro": "AUDIT · SCIENCE & ENGINEERING",
+      "desc_ar": "المراجعة على العلوم والهندسة والطب والتعليم والفلوس وGIS.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE مش من البادج",
+        "ثغرات: GitHub Advisories وOSV",
+        "آخر إصدار وحالة الصيانة",
+        "حكم مكتوب بسبب"
+      ],
+      "created_at": "2026-12-11T10:55:20+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "audited": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "audit-web",
+      "seat": 9,
+      "kind": "audit",
+      "name_ar": "مراجعة · الويب وأدوات المطورين",
+      "short_ar": "مراجعة ويب",
+      "micro": "AUDIT · WEB & DEVTOOLS",
+      "desc_ar": "المراجعة على الويب والموبايل والباك اند وقواعد البيانات وdevops والأمن.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE مش من البادج",
+        "ثغرات: GitHub Advisories وOSV",
+        "آخر إصدار وحالة الصيانة",
+        "حكم مكتوب بسبب"
+      ],
+      "created_at": "2026-12-11T10:55:21+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "audited": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    },
+    {
+      "id": "audit-media",
+      "seat": 10,
+      "kind": "audit",
+      "name_ar": "مراجعة · الميديا والإبداع",
+      "short_ar": "مراجعة ميديا",
+      "micro": "AUDIT · MEDIA & CREATIVE",
+      "desc_ar": "المراجعة على أدوات الفيديو والصوت والصورة و3D والتصميم والألعاب.",
+      "checks_ar": [
+        "الترخيص من ملف LICENSE مش من البادج",
+        "ثغرات: GitHub Advisories وOSV",
+        "آخر إصدار وحالة الصيانة",
+        "حكم مكتوب بسبب"
+      ],
+      "created_at": "2026-12-11T10:55:27+02:00",
+      "status": "running",
+      "status_ar": "الدفعة الأولى شغالة",
+      "counters": {
+        "audited": null,
+        "passes": null,
+        "last_report_at": null
+      },
+      "file_url": null
+    }
+  ]
+};
+
+const S = {
+  data: null,
+  desks: [],
+  selected: null,
+  hover: null,
+  error: null,
+  live: true,
+};
+
+const TZ = 'Africa/Cairo';
+const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+function ar(value) {
+  return String(value).replace(/[0-9]/g, (d) => AR_DIGITS[+d]);
+}
+
+function dash(value, fmt) {
+  if (value === null || value === undefined || value === '' || Number.isNaN(value)) return '—';
+  return fmt ? fmt(value) : ar(value);
+}
+
+function timeAr(iso) {
+  if (!iso) return '—';
+  try {
+    return new Intl.DateTimeFormat('ar-EG', {
+      hour: '2-digit', minute: '2-digit', hour12: true, timeZone: TZ,
+    }).format(new Date(iso));
+  } catch (e) { return '—'; }
+}
+
+function stampAr(iso) {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso);
+    const date = new Intl.DateTimeFormat('ar-EG', {
+      day: 'numeric', month: 'long', timeZone: TZ,
+    }).format(d);
+    return `${date} · ${timeAr(iso)}`;
+  } catch (e) { return '—'; }
+}
+
+async function loadStatus() {
+  const qs = new URLSearchParams(location.search);
+  const url = qs.get('status') || 'status.json';
+  const res = await fetch(`${url}?v=${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`status.json → ${res.status}`);
+  const json = await res.json();
+  if (!json || !Array.isArray(json.agents) || json.agents.length === 0) {
+    throw new Error('status.json بلا وكلاء');
+  }
+  return json;
+}
+
+/* geometry helpers ------------------------------------------------- */
+
+function rng(seed) {
+  let s = seed >>> 0 || 1;
+  return () => {
+    s ^= s << 13; s >>>= 0;
+    s ^= s >> 17;
+    s ^= s << 5; s >>>= 0;
+    return s / 4294967296;
+  };
+}
+
+function screenTexture(seed) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 160;
+  const g = c.getContext('2d');
+  const r = rng(seed * 7919);
+  g.fillStyle = '#06060a'; g.fillRect(0, 0, 256, 160);
+  g.fillStyle = 'rgba(240,220,170,.9)'; g.fillRect(14, 14, 74 + r() * 40, 3);
+  g.fillStyle = 'rgba(201,162,39,.35)'; g.fillRect(14, 24, 44, 2);
+  for (let i = 0; i < 8; i++) {
+    const y = 42 + i * 11;
+    const w = 30 + r() * 150;
+    const a = i % 4 === 0 ? 0.85 : 0.16 + r() * 0.42;
+    g.fillStyle = i % 4 === 0 ? `rgba(240,220,170,${a})` : `rgba(201,162,39,${a})`;
+    g.fillRect(14, y, w, 2.6);
+  }
+  g.strokeStyle = 'rgba(233,210,154,.7)'; g.lineWidth = 1.4; g.beginPath();
+  for (let i = 0; i < 18; i++) {
+    const x = 150 + i * 5.4;
+    const y = 128 - Math.abs(Math.sin(i * 0.7 + seed)) * 26 - r() * 6;
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.stroke();
+  g.fillStyle = 'rgba(233,210,154,.85)'; g.fillRect(150, 140, 70, 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function glowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,226,170,.85)');
+  grad.addColorStop(0.35, 'rgba(201,162,39,.30)');
+  grad.addColorStop(1, 'rgba(201,162,39,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* materials ------------------------------------------------------- */
+
+function buildMaterials() {
+  mats.graphite = new THREE.MeshStandardMaterial({ color: 0x17171e, roughness: 0.52, metalness: 0.45, envMapIntensity: 0.75 });
+  mats.deskTop = new THREE.MeshStandardMaterial({ color: 0x13131a, roughness: 0.24, metalness: 0.7, envMapIntensity: 1.1 });
+  mats.gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 1, envMapIntensity: 1.15 });
+  mats.goldSoft = new THREE.MeshStandardMaterial({ color: 0xe0c58e, roughness: 0.42, metalness: 0.85, envMapIntensity: 1 });
+  mats.suit = new THREE.MeshStandardMaterial({ color: 0x14141b, roughness: 0.94, metalness: 0.02, envMapIntensity: 0.18 });
+  mats.head = new THREE.MeshStandardMaterial({ color: 0x1a1614, roughness: 0.95, metalness: 0.02, envMapIntensity: 0.16, emissive: new THREE.Color(0x0a0705), emissiveIntensity: 1 });
+  mats.floor = new THREE.MeshStandardMaterial({ color: 0x08080b, roughness: 0.46, metalness: 0.32, envMapIntensity: 0.4 });
+}
+
+function envMap() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 64);
+  grad.addColorStop(0, '#0a0a12');
+  grad.addColorStop(0.42, '#171310');
+  grad.addColorStop(0.55, '#3b2f1b');
+  grad.addColorStop(1, '#06060a');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 64);
+  g.fillStyle = 'rgba(255,226,175,.55)';
+  g.beginPath(); g.arc(30, 20, 9, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,214,150,.28)';
+  g.beginPath(); g.arc(92, 26, 13, 0, 7); g.fill();
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(renderer);
+  const rt = pm.fromEquirectangular(tex);
+  pm.dispose(); tex.dispose();
+  return rt.texture;
+}
+
+
+/* ------------------------------------------------------------------ *
+ *  The room
+ * ------------------------------------------------------------------ */
+
+let renderer, scene, camera, clock;
+
+const camState = {
+  pos: new THREE.Vector3(0, 3.4, 9),
+  target: new THREE.Vector3(0, 1.1, -3.0),
+  wantPos: new THREE.Vector3(0, 3.4, 9),
+  wantTarget: new THREE.Vector3(0, 1.1, -3.0),
+  zoom: 1, baseAzim: 0, baseElev: 0, portrait: false,
+  basePos: new THREE.Vector3(0, 3, 7.4),
+  baseTarget: new THREE.Vector3(0, 1.12, -3),
+};
+
+const ray = new THREE.Raycaster();
+const ptr = new THREE.Vector2(-4, -4);
+const mats = {};
+
+let room = null;
+let monumentRings = [];
+
+function wallTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 256, 0, 0);
+  grad.addColorStop(0, '#040406');
+  grad.addColorStop(0.45, '#08080c');
+  grad.addColorStop(0.78, '#100e0c');
+  grad.addColorStop(1, '#050507');
+  g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+  const warm = g.createRadialGradient(256, 200, 10, 256, 200, 210);
+  warm.addColorStop(0, 'rgba(120,92,40,.30)');
+  warm.addColorStop(1, 'rgba(120,92,40,0)');
+  g.fillStyle = warm; g.fillRect(0, 0, 512, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+
+function buildRoom() {
+  const root = new THREE.Group();
+  scene.add(root);
+
+  // ---- floor ----
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), mats.floor);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  root.add(floor);
+
+  // one inlay ring around the room
+  const ring = new THREE.Mesh(new THREE.RingGeometry(6.5, 6.53, 160),
+    new THREE.MeshBasicMaterial({
+      color: 0xc9a227, transparent: true, opacity: 0.34, side: THREE.DoubleSide, toneMapped: false,
+    }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(0, 0.011, -3.4);
+  root.add(ring);
+
+  const ringIn = new THREE.Mesh(new THREE.RingGeometry(3.4, 3.42, 160),
+    new THREE.MeshBasicMaterial({
+      color: 0xc9a227, transparent: true, opacity: 0.16, side: THREE.DoubleSide, toneMapped: false,
+    }));
+  ringIn.rotation.x = -Math.PI / 2;
+  ringIn.position.copy(ring.position);
+  root.add(ringIn);
+
+  const tickGeo = new THREE.PlaneGeometry(0.016, 0.3);
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    const t = new THREE.Mesh(tickGeo, new THREE.MeshBasicMaterial({
+      color: 0xc9a227, transparent: true, opacity: i % 3 === 0 ? 0.24 : 0.09, toneMapped: false,
+    }));
+    t.rotation.x = -Math.PI / 2;
+    t.rotation.z = -a;
+    t.position.set(Math.sin(a) * 6.24, 0.011, -3.35 + Math.cos(a) * 6.24);
+    root.add(t);
+  }
+
+  // ---- curved back wall ----
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(13.5, 13.5, 14, 96, 1, true),
+    new THREE.MeshStandardMaterial({
+      map: wallTexture(), roughness: 0.95, metalness: 0.1, side: THREE.BackSide,
+      color: 0xffffff, envMapIntensity: 0.2,
+    }));
+  wall.position.set(0, 5.5, -3.4);
+  root.add(wall);
+
+  // thin gold slats, very restrained
+  const slatGeo = new THREE.BoxGeometry(0.03, 7.6, 0.03);
+  const slatMat = new THREE.MeshBasicMaterial({ color: 0x8d6f28, transparent: true, opacity: 0.14, toneMapped: false });
+  for (let i = -9; i <= 9; i++) {
+    const a = i * 0.118;
+    const s = new THREE.Mesh(slatGeo, slatMat);
+    s.position.set(Math.sin(a) * 13.4, 4.2, -3.4 - Math.cos(a) * 13.4);
+    s.rotation.y = -a;
+    root.add(s);
+  }
+
+  // ---- ceiling bars ----
+  [-2.0, -6.0].forEach((z) => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.035, 0.07),
+      new THREE.MeshBasicMaterial({ color: 0xffe0b0, toneMapped: false, transparent: true, opacity: 0.42 }));
+    bar.position.set(0, 5.9, z);
+    root.add(bar);
+  });
+
+  // ---- monument ----
+  const mono = new THREE.Group();
+  mono.position.set(0, 0, -9.4);
+  root.add(mono);
+
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 5.2), new THREE.MeshBasicMaterial({
+    map: glowTexture(), color: 0xffcf8a, transparent: true, opacity: 0.13,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  }));
+  back.position.set(0, 1.9, -0.12);
+  mono.add(back);
+
+  const base = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.18, 0.72), mats.graphite);
+  base.position.y = 0.09;
+  base.receiveShadow = true; base.castShadow = true;
+  mono.add(base);
+  const baseTrim = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.012, 0.02), mats.gold);
+  baseTrim.position.set(0, 0.19, 0.36);
+  mono.add(baseTrim);
+
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(2.0, 3.2, 0.14),
+    new THREE.MeshStandardMaterial({ color: 0x09090c, roughness: 0.3, metalness: 0.85, envMapIntensity: 1.1 }));
+  slab.position.y = 1.81;
+  slab.castShadow = true;
+  mono.add(slab);
+
+  // gold frame
+  const frameMat = mats.gold;
+  const fTop = new THREE.Mesh(new THREE.BoxGeometry(2.19, 0.016, 0.02), frameMat);
+  fTop.position.set(0, 3.41, 0.08);
+  mono.add(fTop);
+  const fBot = fTop.clone(); fBot.position.y = 0.21; mono.add(fBot);
+  [-1.09, 1.09].forEach((x) => {
+    const fSide = new THREE.Mesh(new THREE.BoxGeometry(0.016, 3.22, 0.02), frameMat);
+    fSide.position.set(x, 1.81, 0.08);
+    mono.add(fSide);
+  });
+
+  // illuminated wordmark
+  const label = document.createElement('canvas');
+  label.width = 640; label.height = 420;
+  const lg = label.getContext('2d');
+  lg.clearRect(0, 0, 640, 420);
+  lg.textAlign = 'center';
+  lg.fillStyle = 'rgba(245,228,190,.96)';
+  lg.font = '500 128px "Cormorant Garamond", Georgia, serif';
+  lg.fillText('M19 AG', 320, 210);
+  lg.fillStyle = 'rgba(201,162,39,.6)';
+  lg.fillRect(170, 250, 300, 1.6);
+  lg.fillStyle = 'rgba(233,210,154,.66)';
+  lg.font = '400 30px "IBM Plex Sans Arabic", sans-serif';
+  lg.fillText('غرفة العمليات', 320, 316);
+  const labelTex = new THREE.CanvasTexture(label);
+  labelTex.colorSpace = THREE.SRGBColorSpace;
+  const mark = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 1.06),
+    new THREE.MeshBasicMaterial({ map: labelTex, transparent: true, toneMapped: false }));
+  mark.position.set(0, 2.12, 0.082);
+  mono.add(mark);
+
+  // rotating rings
+  [[1.65, 0.005, 0.30], [2.1, 0.004, 0.20]].forEach(([r, t, o], i) => {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(r, t, 6, 140),
+      new THREE.MeshBasicMaterial({ color: 0xd9b969, transparent: true, opacity: o, toneMapped: false }));
+    m.position.y = 1.9;
+    m.rotation.x = Math.PI / 2 + (i ? 0.32 : -0.18);
+    mono.add(m);
+    monumentRings.push(m);
+  });
+
+  // light pool in front of the monument
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(11, 7), new THREE.MeshBasicMaterial({
+    map: glowTexture(), color: 0xffc98a, transparent: true, opacity: 0.07,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  }));
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(0, 0.013, -6.8);
+  root.add(pool);
+
+  room = root;
+  return { rings: monumentRings, mono };
+}
+
+
+/* ------------------------------------------------------------------ *
+ *  One workstation: desk, monitor, chair, agent
+ * ------------------------------------------------------------------ */
+
+function buildDesk(agent, index) {
+  const g = new THREE.Group();
+  const h = { agent, group: g, index, phase: Math.random() * Math.PI * 2 };
+
+  // ---- desk ----
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.05, 0.74), mats.deskTop);
+  top.position.y = 0.755; top.castShadow = true; top.receiveShadow = true;
+  g.add(top);
+
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.014, 0.014), mats.gold);
+  trim.position.set(0, 0.735, 0.37);
+  g.add(trim);
+
+  const legGeo = new THREE.BoxGeometry(0.05, 0.75, 0.66);
+  [-0.78, 0.78].forEach((x) => {
+    const leg = new THREE.Mesh(legGeo, mats.graphite);
+    leg.position.set(x, 0.375, 0); leg.castShadow = true;
+    g.add(leg);
+  });
+  const modesty = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.46, 0.03), mats.graphite);
+  modesty.position.set(0, 0.5, -0.3);
+  g.add(modesty);
+
+  // ---- monitor ----
+  const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.075, 0.2, 12), mats.gold);
+  stand.position.set(0, 0.86, -0.13);
+  g.add(stand);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.014, 24), mats.graphite);
+  base.position.set(0, 0.78, -0.13);
+  g.add(base);
+
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.5, 0.028), mats.graphite);
+  panel.position.set(0, 1.15, -0.16);
+  panel.rotation.x = 0.06;
+  panel.castShadow = true;
+  g.add(panel);
+
+  const screenMat = new THREE.MeshStandardMaterial({
+    color: 0x05050a,
+    emissive: new THREE.Color(0xffe2b4),
+    emissiveMap: screenTexture(index + 3),
+    emissiveIntensity: 1.1,
+    roughness: 0.35,
+    metalness: 0,
+  });
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.43), screenMat);
+  screen.position.set(0, 1.15, -0.145);
+  screen.rotation.x = 0.06;
+  g.add(screen);
+  h.screenMat = screenMat;
+
+  // screen light spilling onto the desk and the agent
+  const backlight = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.02),
+    new THREE.MeshBasicMaterial({ color: 0xffcf8a, transparent: true, opacity: 0.5, toneMapped: false }));
+  backlight.position.set(0, 1.4, -0.16);
+  g.add(backlight);
+
+  const spill = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.55), new THREE.MeshBasicMaterial({
+    map: glowTexture(), transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending,
+    depthWrite: false, toneMapped: false,
+  }));
+  spill.rotation.x = -Math.PI / 2;
+  spill.position.set(0, 0.79, 0.02);
+  g.add(spill);
+
+  // ---- keyboard + props ----
+  const kb = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.016, 0.15), mats.graphite);
+  kb.position.set(0, 0.79, 0.14); kb.rotation.x = -0.04;
+  g.add(kb);
+  const kbTrim = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.004, 0.008), mats.goldSoft);
+  kbTrim.position.set(0, 0.799, 0.215);
+  g.add(kbTrim);
+
+  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.075, 14), mats.graphite);
+  mug.position.set(0.56, 0.815, 0.19); mug.castShadow = true;
+  g.add(mug);
+  const mugTop = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.006, 14), mats.gold);
+  mugTop.position.set(0.56, 0.852, 0.19);
+  g.add(mugTop);
+
+  // ---- chair ----
+  const chair = new THREE.Group();
+  chair.position.set(0, 0, 0.74);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.07, 0.46), mats.graphite);
+  seat.position.y = 0.46; seat.castShadow = true;
+  chair.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.04), mats.graphite);
+  back.position.set(0, 0.7, 0.22); back.rotation.x = 0.1; back.castShadow = true;
+  chair.add(back);
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.42, 8), mats.graphite);
+  spine.position.set(0, 0.24, 0.22);
+  chair.add(spine);
+  const spineTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.02, 12), mats.gold);
+  spineTrim.position.set(0, 0.08, 0.22);
+  chair.add(spineTrim);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.02, 20), mats.graphite);
+  foot.position.y = 0.02;
+  chair.add(foot);
+  g.add(chair);
+
+  // ---- the agent (abstract, matte, gold rim) ----
+  const body = new THREE.Group();
+  body.position.set(0, 0, 0.72);
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.135, 0.3, 6, 18), mats.suit);
+  torso.position.set(0, 0.99, -0.02);
+  torso.rotation.x = -0.13;
+  torso.castShadow = true;
+  body.add(torso);
+
+  const shoulders = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.24, 4, 12), mats.suit);
+  shoulders.position.set(0, 1.14, -0.06);
+  shoulders.rotation.z = Math.PI / 2;
+  shoulders.castShadow = true;
+  body.add(shoulders);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.07, 10), mats.head);
+  neck.position.set(0, 1.245, -0.07);
+  body.add(neck);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.098, 24, 18), mats.head);
+  head.position.set(0, 1.33, -0.075);
+  head.scale.set(1, 1.12, 1.02);
+  head.castShadow = true;
+  body.add(head);
+  h.head = head;
+
+  const armGeo = new THREE.CapsuleGeometry(0.032, 0.34, 4, 10);
+  const arms = [-1, 1].map((side) => {
+    const arm = new THREE.Mesh(armGeo, mats.suit);
+    arm.position.set(side * 0.185, 1.02, -0.2);
+    arm.rotation.x = -1.16;
+    arm.rotation.z = side * 0.14;
+    arm.castShadow = true;
+    body.add(arm);
+    return arm;
+  });
+  h.arms = arms;
+
+  [-1, 1].forEach((side) => {
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), mats.head);
+    hand.position.set(side * 0.16, 0.9, -0.36);
+    body.add(hand);
+  });
+
+  g.add(body);
+  h.body = body;
+
+  // ---- selection ring + pulse + hitbox ----
+  const sel = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.009, 6, 72),
+    new THREE.MeshBasicMaterial({ color: 0xe9d29a, transparent: true, opacity: 0, toneMapped: false }));
+  sel.rotation.x = -Math.PI / 2;
+  sel.position.set(0, 0.02, 0.35);
+  sel.scale.set(1.15, 0.85, 1);
+  g.add(sel);
+  h.sel = sel;
+
+  const pulse = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.38, 64),
+    new THREE.MeshBasicMaterial({
+      color: 0xc9a227, transparent: true, opacity: 0, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+    }));
+  pulse.rotation.x = -Math.PI / 2;
+  pulse.position.set(0, 0.014, 0.35);
+  pulse.scale.set(1.15, 0.85, 1);
+  g.add(pulse);
+  h.pulse = pulse;
+
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.9, 1.9),
+    new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.set(0, 0.9, 0.2);
+  hit.userData.desk = h;
+  g.add(hit);
+  h.hit = hit;
+
+  return h;
+}
+
+
+/* ------------------------------------------------------------------ *
+ *  Stage: renderer, lights, layout, motion, camera, picking
+ * ------------------------------------------------------------------ */
+
+const LAYOUT = [
+  { x: -3.95, z: -1.7 }, { x: -1.97, z: -1.7 }, { x: 0, z: -1.7 }, { x: 1.97, z: -1.7 }, { x: 3.95, z: -1.7 },
+  { x: -3.95, z: -5.0 }, { x: -1.97, z: -5.0 }, { x: 0, z: -5.0 }, { x: 1.97, z: -5.0 }, { x: 3.95, z: -5.0 },
+];
+
+function setupRenderer() {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.36;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  document.getElementById('stage').appendChild(renderer.domElement);
+  clock = new THREE.Clock();
+}
+
+function setupLights() {
+  scene.add(new THREE.HemisphereLight(0x24242f, 0x0a0a10, 0.38));
+  const amb = new THREE.DirectionalLight(0xffe8c8, 0.16);
+  amb.position.set(2.5, 6, 7);
+  scene.add(amb);
+
+  const key = new THREE.SpotLight(0xffe0b4, 62, 36, 0.95, 1, 1.7);
+  key.position.set(-3.2, 8.2, 1.2);
+  key.target.position.set(0, 0.3, -3.8);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.bias = -0.0006;
+  key.shadow.normalBias = 0.03;
+  key.shadow.camera.near = 1;
+  key.shadow.camera.far = 30;
+  key.shadow.radius = 2.5;
+  scene.add(key, key.target);
+
+  const fill = new THREE.SpotLight(0xffd9a8, 30, 30, 1.1, 1, 1.8);
+  fill.position.set(4.6, 7.4, 0.6);
+  fill.target.position.set(0, 0.3, -3.8);
+  scene.add(fill, fill.target);
+
+  const rim = new THREE.PointLight(0xffc98a, 18, 16, 2);
+  rim.position.set(0, 2.5, -9.4);
+  scene.add(rim);
+
+  const backGlow = new THREE.PointLight(0x8fa4d8, 9, 14, 2);
+  backGlow.position.set(0, 4.6, -12.5);
+  scene.add(backGlow);
+}
+
+function layoutDesks(data) {
+  data.agents.forEach((agent, i) => {
+    const spot = LAYOUT[i % LAYOUT.length];
+    const desk = buildDesk(agent, i);
+    desk.group.position.set(spot.x, 0, spot.z);
+    desk.group.rotation.y = -spot.x * 0.022;
+    desk.row = i < 5 ? 'front' : 'back';
+    scene.add(desk.group);
+    S.desks.push(desk);
+  });
+}
+
+function computeBase() {
+  const aspect = window.innerWidth / window.innerHeight;
+  camState.portrait = aspect < 1.05;
+  if (camState.portrait) {
+    camState.basePos = new THREE.Vector3(0, 7.7, 11.2);
+    camState.baseTarget = new THREE.Vector3(0, 1.3, -2.6);
+    camera.fov = 46;
+  } else {
+    const pull = Math.max(0, 1.55 - aspect);
+    camState.basePos = new THREE.Vector3(0, 4.5 + pull * 1.2, 5.5 + pull * 4.6);
+    camState.baseTarget = new THREE.Vector3(0, 0.9, -3.9);
+    camera.fov = 44;
+  }
+  camera.updateProjectionMatrix();
+}
+
+function baseView() {
+  const a = camState.baseAzim;
+  const p = camState.basePos.clone();
+  const t = camState.baseTarget.clone();
+  const dx = p.x - t.x, dz = p.z - t.z;
+  const r = Math.hypot(dx, dz);
+  const ang = Math.atan2(dx, dz) + a;
+  p.x = t.x + Math.sin(ang) * r * camState.zoom;
+  p.z = t.z + Math.cos(ang) * r * camState.zoom;
+  p.y = t.y + (p.y - t.y) * camState.zoom;
+  return { p, t };
+}
+
+function focusDesk(desk) {
+  const g = desk.group;
+  const dir = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y);
+  const dist = camState.portrait ? 2.9 : 3.3;
+  const want = g.position.clone()
+    .add(dir.multiplyScalar(dist))
+    .add(new THREE.Vector3(0, camState.portrait ? 1.75 : 1.5, 0));
+  camState.wantPos.copy(want);
+  camState.wantTarget.copy(g.position).add(new THREE.Vector3(0, 1.02, 0.28));
+}
+
+function homeView() {
+  camState.wantPos.copy(baseView().p);
+  camState.wantTarget.copy(baseView().t);
+}
+
+/* ---------------- interaction ---------------- */
+
+const drag = { on: false, moved: 0, x: 0, y: 0, id: null };
+
+function setupPointer() {
+  const el = renderer.domElement;
+
+  el.addEventListener('pointerdown', (e) => {
+    drag.on = true; drag.moved = 0; drag.x = e.clientX; drag.y = e.clientY; drag.id = e.pointerId;
+  });
+  el.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect();
+    ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    ptr.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    if (!drag.on) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (S.selected) return;
+    camState.baseAzim = THREE.MathUtils.clamp(camState.baseAzim + dx * 0.0035, -0.42, 0.42);
+    camState.baseElev = THREE.MathUtils.clamp(camState.baseElev + dy * 0.0022, -0.12, 0.14);
+    drag.x = e.clientX; drag.y = e.clientY;
+  });
+  const up = (e) => {
+    if (!drag.on) return;
+    drag.on = false;
+    if (drag.moved < 9) pick(e);
+  };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', () => { drag.on = false; });
+  el.addEventListener('pointerleave', () => { ptr.set(-4, -4); setHover(null); });
+
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    camState.zoom = THREE.MathUtils.clamp(camState.zoom + Math.sign(e.deltaY) * 0.07, 0.62, 1.5);
+  }, { passive: false });
+
+  let pinch = null;
+  el.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinch) {
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      camState.zoom = THREE.MathUtils.clamp(camState.zoom * (pinch / d), 0.62, 1.5);
+      pinch = d;
+    }
+  }, { passive: true });
+  el.addEventListener('touchend', () => { pinch = null; }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    computeBase();
+    if (!S.selected) homeView();
+  });
+}
+
+function pick(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  ptr.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects(S.desks.map((d) => d.hit), false);
+  if (hits.length) select(hits[0].object.userData.desk);
+}
+
+function setHover(desk) {
+  if (S.hover === desk) return;
+  S.hover = desk;
+  renderer.domElement.style.cursor = desk ? 'pointer' : 'default';
+}
+
+function hoverCheck() {
+  if (drag.on) return;
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects(S.desks.map((d) => d.hit), false);
+  setHover(hits.length ? hits[0].object.userData.desk : null);
+}
+
+/* ---------------- loop ---------------- */
+
+let elapsed = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+
+  if (!drag.on) hoverCheck();
+
+  // desks: screens breathe, arms type, heads turn
+  for (const d of S.desks) {
+    const running = d.agent.status === 'running';
+    const ph = d.phase;
+    d.screenMat.emissiveIntensity = running
+      ? 1.06 + Math.sin(elapsed * 1.6 + ph) * 0.14 + Math.sin(elapsed * 5.3 + ph) * 0.03
+      : 0.62 + Math.sin(elapsed * 0.6 + ph) * 0.05;
+    d.arms[0].rotation.x = -1.16 + Math.sin(elapsed * 6.2 + ph) * 0.045;
+    d.arms[1].rotation.x = -1.16 + Math.sin(elapsed * 6.2 + ph + 1.7) * 0.045;
+    d.head.rotation.y = Math.sin(elapsed * 0.42 + ph) * 0.16;
+    d.head.rotation.x = Math.sin(elapsed * 0.31 + ph * 1.7) * 0.05;
+
+    const p = ((elapsed * 0.34 + ph) % 1);
+    if (running) {
+      d.pulse.scale.set(1.15 * (0.85 + p * 1.75), 0.85 * (0.85 + p * 1.75), 1);
+      d.pulse.material.opacity = 0.16 * (1 - p);
+    } else {
+      d.pulse.material.opacity = 0;
+    }
+
+    const on = (S.selected === d) || (S.hover === d && !S.selected);
+    d.sel.material.opacity += ((on ? 0.75 : 0) - d.sel.material.opacity) * 0.12;
+  }
+
+  // monument
+  monumentRings.forEach((m, i) => {
+    m.rotation.z = elapsed * (0.12 + i * 0.05) * (i % 2 ? -1 : 1);
+    m.rotation.y = elapsed * 0.06 * (i % 2 ? -1 : 1);
+  });
+
+  // camera
+  if (!S.selected) {
+    const b = baseView();
+    b.p.x += Math.sin(elapsed * 0.13) * 0.22;
+    b.p.y += Math.sin(elapsed * 0.17 + 1) * 0.08;
+    camState.wantPos.copy(b.p);
+    camState.wantTarget.copy(b.t);
+  }
+  camState.pos.lerp(camState.wantPos, 0.055);
+  camState.target.lerp(camState.wantTarget, 0.075);
+  camera.position.copy(camState.pos);
+  camera.lookAt(camState.target);
+
+  updateLabels();
+  renderer.render(scene, camera);
+}
+
+
+/* ------------------------------------------------------------------ *
+ *  Chrome: labels, drawer, roster, legend, refresh
+ * ------------------------------------------------------------------ */
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+let labelEls = [];
+
+function buildLabels() {
+  const host = $('#labels');
+  host.innerHTML = '';
+  labelEls = S.desks.map((d) => {
+    const el = document.createElement('div');
+    el.className = 'lbl' + (d.agent.status === 'running' ? '' : ' idle');
+    el.innerHTML = `<div class="nm"><span class="dot"></span><span class="t">${esc(d.agent.short_ar || d.agent.name_ar)}</span></div>
+      <div class="mi">${esc(d.agent.micro || '')}</div>`;
+    el.addEventListener('click', (e) => { e.stopPropagation(); select(d); });
+    host.appendChild(el);
+    return el;
+  });
+}
+
+const tmpV = new THREE.Vector3();
+
+function updateLabels() {
+  const w = window.innerWidth, h = window.innerHeight;
+  S.desks.forEach((d, i) => {
+    const el = labelEls[i];
+    if (!el) return;
+    tmpV.set(d.group.position.x, 1.44, d.group.position.z + 0.5);
+    tmpV.project(camera);
+    const mobile = window.innerWidth < 900;
+    const off = tmpV.z > 1 || Math.abs(tmpV.x) > 1.18 || Math.abs(tmpV.y) > 1.25
+      || (mobile && d.row === 'back' && S.selected !== d);
+    if (off) { el.classList.add('hide'); return; }
+    el.classList.remove('hide');
+    el.classList.add('in');
+    const pad = window.innerWidth < 900 ? 44 : 70;
+    const x = Math.min(w - pad, Math.max(pad, (tmpV.x * 0.5 + 0.5) * w));
+    const y = Math.min(h - 40, Math.max(56, (-tmpV.y * 0.5 + 0.5) * h));
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.zIndex = String(100 - Math.round(tmpV.z * 40));
+  });
+}
+
+function countersFor(agent) {
+  const c = agent.counters || {};
+  if (agent.kind === 'audit') {
+    return [['مراجعات', dash(c.audited)], ['دفعات', dash(c.passes)], ['آخر تقرير', timeAr(c.last_report_at)]];
+  }
+  return [['أدوات متأكد منها', dash(c.kept)], ['دفعات', dash(c.passes)], ['آخر تقرير', timeAr(c.last_report_at)]];
+}
+
+function renderDrawer(agent) {
+  const running = agent.status === 'running';
+  const cells = countersFor(agent).map(([k, v]) => {
+    const isDash = v === '—';
+    return `<div class="cell"><div class="k">${esc(k)}</div><div class="v${isDash ? ' dash' : ''}">${esc(v)}</div></div>`;
+  }).join('');
+
+  const checks = (agent.checks_ar || []).map((c) => `<li>${esc(c)}</li>`).join('');
+  const file = agent.file_url
+    ? `<a class="dlink" href="${esc(agent.file_url)}" target="_blank" rel="noopener">صفحة الكتالوج</a>`
+    : `<div class="dlink" style="border:0;color:#6f6a61;cursor:default">صفحة الكتالوج: —</div>`;
+
+  $('#drawer').innerHTML = `
+    <div class="dhead">
+      <div class="dnum">${ar(String(agent.seat).padStart(2, '0'))}</div>
+      <button class="dclose" id="dclose" aria-label="إغلاق">
+        <svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg>
+      </button>
+    </div>
+    <div class="dname">${esc(agent.name_ar)}</div>
+    <div class="dmicro">${esc(agent.micro)}</div>
+    <div class="dstatus${running ? '' : ' off'}"><span class="dot"></span>${esc(agent.status_ar || (running ? 'شغال' : 'متوقف'))}</div>
+    <div class="dbody">
+      <p class="ddesc">${esc(agent.desc_ar)}</p>
+      <div class="dsec">
+        <h4>الأرقام</h4>
+        <div class="grid3">${cells}</div>
+      </div>
+      <div class="dsec">
+        <h4>شغله</h4>
+        <ul class="checks">${checks}</ul>
+      </div>
+      <div class="dsec">
+        <h4>الوجود</h4>
+        <ul class="checks">
+          <li>اتعمل ${esc(timeAr(agent.created_at))} النهاردة</li>
+          <li>${esc((S.data && S.data.cadence_ar) || 'دفعة كل ساعة')}</li>
+        </ul>
+        ${file}
+      </div>
+      <div class="dfoot">اللي مكتوب «—» معناه مفيش رقم متأكد منه لسه، مش صفر.<br>الحالة من status.json · ${esc(stampAr(S.data && S.data.snapshot_at))}</div>
+    </div>`;
+  $('#dclose').addEventListener('click', deselect);
+}
+
+function select(desk) {
+  S.selected = desk;
+  focusDesk(desk);
+  renderDrawer(desk.agent);
+  $('#drawer').classList.add('open');
+  document.body.classList.add('sheet-open');
+  labelEls.forEach((el, i) => el.classList.toggle('on', S.desks[i] === desk));
+  document.querySelectorAll('.rchip').forEach((c, i) => c.classList.toggle('on', S.desks[i] === desk));
+}
+
+function deselect() {
+  S.selected = null;
+  homeView();
+  $('#drawer').classList.remove('open');
+  document.body.classList.remove('sheet-open');
+  labelEls.forEach((el) => el.classList.remove('on'));
+  document.querySelectorAll('.rchip').forEach((c) => c.classList.remove('on'));
+}
+
+function renderRoster(data) {
+  const host = $('#roster');
+  host.innerHTML = '';
+  S.desks.forEach((d) => {
+    const b = document.createElement('button');
+    b.className = 'rchip';
+    b.textContent = d.agent.short_ar || d.agent.name_ar;
+    b.addEventListener('click', () => select(d));
+    host.appendChild(b);
+  });
+}
+
+function renderChrome(data) {
+  $('#stamp').textContent = stampAr(data.snapshot_at);
+  const c = data.counts || {};
+  $('#legend').innerHTML = `
+    <span><b>${ar(c.agents ?? 10)}</b> وكلاء</span><span class="sep"></span>
+    <span><b>${ar(c.harvest ?? 5)}</b> جمع</span><span class="sep"></span>
+    <span><b>${ar(c.audit ?? 5)}</b> مراجعة</span><span class="sep"></span>
+    <span>${esc(data.cadence_ar || 'دفعة كل ساعة')}</span><span class="sep"></span>
+    <span class="hint">دوس على أي وكيل · اسحب لتدوير المشهد</span>`;
+  $('#honesty').textContent = data.honesty_ar || '';
+  $('#snapnote').textContent = data.snapshot_note_ar || '';
+}
+
+function applyData(data) {
+  S.data = data;
+  renderChrome(data);
+  data.agents.forEach((a, i) => {
+    const d = S.desks[i];
+    if (!d) return;
+    d.agent = a;
+    const el = labelEls[i];
+    if (el) {
+      el.classList.toggle('idle', a.status !== 'running');
+      const t = el.querySelector('.t');
+      if (t) t.textContent = a.short_ar || a.name_ar;
+    }
+  });
+  if (S.selected) renderDrawer(S.selected.agent);
+}
+
+let refreshing = false;
+
+async function refresh(quiet) {
+  if (refreshing) return;
+  refreshing = true;
+  const btn = $('#refresh');
+  if (!quiet && btn) btn.classList.add('spin');
+  try {
+    const data = await loadStatus();
+    applyData(data);
+    setError(false);
+  } catch (err) {
+    setError(true, err.message);
+  } finally {
+    refreshing = false;
+    if (btn) setTimeout(() => btn.classList.remove('spin'), 350);
+  }
+}
+
+function setError(on, msg) {
+  const chip = $('#snapchip');
+  chip.classList.toggle('err', !!on);
+  $('#snapstate').textContent = on ? 'مش قادر يقرا status.json' : 'آخر تحديث';
+  if (on && msg) console.warn('status.json:', msg);
+}
+
+function setupChrome() {
+  $('#refresh').addEventListener('click', () => refresh(false));
+  $('#info').addEventListener('click', () => $('#infosheet').classList.add('open'));
+  $('#infoclose').addEventListener('click', () => $('#infosheet').classList.remove('open'));
+  $('#infosheet').addEventListener('click', (e) => {
+    if (e.target.id === 'infosheet') $('#infosheet').classList.remove('open');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      $('#infosheet').classList.remove('open');
+      if (S.selected) deselect();
+    }
+  });
+}
+
+/* ---------------- boot ---------------- */
+
+async function boot() {
+  const step = (n) => { window.__step = n; };
+  step('renderer');
+  setupRenderer();
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x040406);
+  scene.fog = new THREE.FogExp2(0x040406, 0.026);
+  camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 120);
+
+  step('materials');
+  buildMaterials();
+  scene.environment = envMap();
+  step('room');
+  room = buildRoom();
+  monumentRings = room.rings;
+
+  let data;
+  try {
+    data = await loadStatus();
+  } catch (err) {
+    console.warn('status.json:', err.message);
+    data = FALLBACK;
+    setError(true, err.message);
+  }
+  S.data = data;
+
+  step('desks');
+  layoutDesks(data);
+  step('lights');
+  setupLights();
+  setupPointer();
+  step('labels');
+  buildLabels();
+  renderChrome(data);
+  renderRoster(data);
+  setupChrome();
+  if (data === FALLBACK) setError(true, 'status.json');
+
+  computeBase();
+  homeView();
+  camState.pos.copy(camState.wantPos);
+  camState.target.copy(camState.wantTarget);
+  camera.position.copy(camState.pos);
+  camera.lookAt(camState.target);
+
+  document.fonts.ready.then(() => {
+    const t = screenTexture(1);
+    t.needsUpdate = true;
+  });
+
+  step('animate');
+  animate();
+  setTimeout(() => $('#intro').classList.add('gone'), 520);
+  setInterval(() => refresh(true), 60000);
+}
+
+boot().catch((e) => { window.__bootErr = String((e && e.stack) || e); console.error('BOOT FAILED', e); });
+</script>
+</body>
+</html>
