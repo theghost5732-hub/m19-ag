@@ -2,8 +2,8 @@
   "company": "M19 AG",
   "title_ar": "غرفة عمليات الوكلاء",
   "subtitle_ar": "محاكاة الشركة · الدفعة الأولى",
-  "snapshot_at": "2026-12-11T10:57:00+02:00",
-  "snapshot_note_ar": "الحالة متقراة من سجلات الوكلاء نفسها الساعة ١٠:٥٧ ص. مش بث مباشر.",
+  "snapshot_at": "2026-12-11T11:15:00+02:00",
+  "snapshot_note_ar": "الأرقام دي من تقارير الوكلاء بعد الدفعة الأولى والتانية. آخر تحديث ١١:١٥ ص.",
   "cadence_ar": "دفعة كل ساعة",
   "per_pass": 50,
   "counts": {
@@ -11,7 +11,7 @@
     "harvest": 5,
     "audit": 5
   },
-  "honesty_ar": "المشهد تمثيل بصري للوكلاء العشرة الحقيقيين. كل رقم في الصفحة بيتقرا من status.json، وأي رقم مش متأكد منه بيتعرض «—» مش رقم مخترع.",
+  "honesty_ar": "المشهد تمثيل بصري للوكلاء العشرة الحقيقيين. كل رقم في الصفحة بيتقرا من status.json. الأرقام الحالية من تقارير الدفعة الأولى والتانية، وأي رقم مش متأكد منه بيتعرض «—» مش رقم مخترع.",
   "agents": [
     {
       "id": "harvest-ai",
@@ -28,11 +28,12 @@
       ],
       "created_at": "2026-12-11T10:55:16+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "kept": null,
-        "passes": null,
-        "last_report_at": null
+        "kept": 73,
+        "passes": 1,
+        "last_report_at": null,
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -51,11 +52,12 @@
       ],
       "created_at": "2026-12-11T10:55:17+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة التانية",
       "counters": {
-        "kept": null,
-        "passes": null,
-        "last_report_at": null
+        "kept": 114,
+        "passes": 2,
+        "last_report_at": null,
+        "source_ar": "من تقرير الدفعة التانية"
       },
       "file_url": null
     },
@@ -74,11 +76,12 @@
       ],
       "created_at": "2026-12-11T10:52:59+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "kept": null,
-        "passes": null,
-        "last_report_at": null
+        "kept": 55,
+        "passes": 1,
+        "last_report_at": null,
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -97,11 +100,12 @@
       ],
       "created_at": "2026-12-11T10:53:00+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة التانية",
       "counters": {
-        "kept": null,
-        "passes": null,
-        "last_report_at": null
+        "kept": 108,
+        "passes": 2,
+        "last_report_at": null,
+        "source_ar": "من تقرير الدفعة التانية"
       },
       "file_url": null
     },
@@ -120,11 +124,12 @@
       ],
       "created_at": "2026-12-11T10:53:08+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "kept": null,
-        "passes": null,
-        "last_report_at": null
+        "kept": 89,
+        "passes": 1,
+        "last_report_at": null,
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -144,11 +149,17 @@
       ],
       "created_at": "2026-12-11T10:55:18+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "audited": null,
-        "passes": null,
-        "last_report_at": null
+        "audited": 50,
+        "passes": 1,
+        "last_report_at": null,
+        "split": {
+          "safe": 16,
+          "caution": 26,
+          "avoid": 8
+        },
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -168,11 +179,17 @@
       ],
       "created_at": "2026-12-11T10:55:19+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "audited": null,
-        "passes": null,
-        "last_report_at": null
+        "audited": 50,
+        "passes": 1,
+        "last_report_at": null,
+        "split": {
+          "safe": 18,
+          "caution": 24,
+          "avoid": 8
+        },
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -192,11 +209,17 @@
       ],
       "created_at": "2026-12-11T10:55:20+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "audited": null,
-        "passes": null,
-        "last_report_at": null
+        "audited": 50,
+        "passes": 1,
+        "last_report_at": null,
+        "split": {
+          "safe": 37,
+          "caution": 11,
+          "avoid": 2
+        },
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -216,11 +239,17 @@
       ],
       "created_at": "2026-12-11T10:55:21+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "audited": null,
-        "passes": null,
-        "last_report_at": null
+        "audited": 50,
+        "passes": 1,
+        "last_report_at": null,
+        "split": {
+          "safe": 41,
+          "caution": 5,
+          "avoid": 4
+        },
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -240,11 +269,17 @@
       ],
       "created_at": "2026-12-11T10:55:27+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "audited": null,
-        "passes": null,
-        "last_report_at": null
+        "audited": 56,
+        "passes": 1,
+        "last_report_at": null,
+        "split": {
+          "safe": 37,
+          "caution": 17,
+          "avoid": 2
+        },
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     }
