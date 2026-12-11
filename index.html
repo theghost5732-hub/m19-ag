@@ -127,6 +127,11 @@ html[dir="rtl"] .drawer{transform:translateX(-104%)}
 .cell .k{font-size:9px;color:var(--muted);letter-spacing:.02em}
 .cell .v{margin-top:6px;font-family:var(--serif);font-size:21px;line-height:1;color:var(--gold2);font-weight:500}
 .cell .v.dash{color:rgba(233,210,154,.35)}
+.split{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:9px;
+  font-size:11px;color:#bdb6a9;letter-spacing:.01em}
+.split b{font-family:var(--serif);font-size:15px;color:var(--gold2);font-weight:600;margin-inline-end:3px}
+.split i{color:rgba(233,210,154,.3);font-style:normal}
+.src{margin-top:9px;text-align:center;font-size:9.5px;letter-spacing:.04em;color:#7a7469}
 ul.checks{margin:0;padding:0;list-style:none}
 ul.checks li{position:relative;padding-inline-start:15px;font-size:12px;line-height:1.9;color:#bdb6a9}
 ul.checks li:before{content:'';position:absolute;inset-inline-start:2px;top:11px;width:4px;height:4px;
@@ -258,8 +263,8 @@ const FALLBACK = {
   "company": "M19 AG",
   "title_ar": "غرفة عمليات الوكلاء",
   "subtitle_ar": "محاكاة الشركة · الدفعة الأولى",
-  "snapshot_at": "2026-12-11T10:57:00+02:00",
-  "snapshot_note_ar": "الحالة متقراة من سجلات الوكلاء نفسها الساعة ١٠:٥٧ ص. مش بث مباشر.",
+  "snapshot_at": "2026-12-11T11:15:00+02:00",
+  "snapshot_note_ar": "الأرقام دي من تقارير الوكلاء بعد الدفعة الأولى والتانية. آخر تحديث ١١:١٥ ص.",
   "cadence_ar": "دفعة كل ساعة",
   "per_pass": 50,
   "counts": {
@@ -267,7 +272,7 @@ const FALLBACK = {
     "harvest": 5,
     "audit": 5
   },
-  "honesty_ar": "المشهد تمثيل بصري للوكلاء العشرة الحقيقيين. كل رقم في الصفحة بيتقرا من status.json، وأي رقم مش متأكد منه بيتعرض «—» مش رقم مخترع.",
+  "honesty_ar": "المشهد تمثيل بصري للوكلاء العشرة الحقيقيين. كل رقم في الصفحة بيتقرا من status.json. الأرقام الحالية من تقارير الدفعة الأولى والتانية، وأي رقم مش متأكد منه بيتعرض «—» مش رقم مخترع.",
   "agents": [
     {
       "id": "harvest-ai",
@@ -284,11 +289,12 @@ const FALLBACK = {
       ],
       "created_at": "2026-12-11T10:55:16+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "kept": null,
-        "passes": null,
-        "last_report_at": null
+        "kept": 73,
+        "passes": 1,
+        "last_report_at": null,
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -307,11 +313,12 @@ const FALLBACK = {
       ],
       "created_at": "2026-12-11T10:55:17+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة التانية",
       "counters": {
-        "kept": null,
-        "passes": null,
-        "last_report_at": null
+        "kept": 114,
+        "passes": 2,
+        "last_report_at": null,
+        "source_ar": "من تقرير الدفعة التانية"
       },
       "file_url": null
     },
@@ -330,11 +337,12 @@ const FALLBACK = {
       ],
       "created_at": "2026-12-11T10:52:59+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "kept": null,
-        "passes": null,
-        "last_report_at": null
+        "kept": 55,
+        "passes": 1,
+        "last_report_at": null,
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -353,11 +361,12 @@ const FALLBACK = {
       ],
       "created_at": "2026-12-11T10:53:00+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة التانية",
       "counters": {
-        "kept": null,
-        "passes": null,
-        "last_report_at": null
+        "kept": 108,
+        "passes": 2,
+        "last_report_at": null,
+        "source_ar": "من تقرير الدفعة التانية"
       },
       "file_url": null
     },
@@ -376,11 +385,12 @@ const FALLBACK = {
       ],
       "created_at": "2026-12-11T10:53:08+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "kept": null,
-        "passes": null,
-        "last_report_at": null
+        "kept": 89,
+        "passes": 1,
+        "last_report_at": null,
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -400,11 +410,17 @@ const FALLBACK = {
       ],
       "created_at": "2026-12-11T10:55:18+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "audited": null,
-        "passes": null,
-        "last_report_at": null
+        "audited": 50,
+        "passes": 1,
+        "last_report_at": null,
+        "split": {
+          "safe": 16,
+          "caution": 26,
+          "avoid": 8
+        },
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -424,11 +440,17 @@ const FALLBACK = {
       ],
       "created_at": "2026-12-11T10:55:19+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "audited": null,
-        "passes": null,
-        "last_report_at": null
+        "audited": 50,
+        "passes": 1,
+        "last_report_at": null,
+        "split": {
+          "safe": 18,
+          "caution": 24,
+          "avoid": 8
+        },
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -448,11 +470,17 @@ const FALLBACK = {
       ],
       "created_at": "2026-12-11T10:55:20+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "audited": null,
-        "passes": null,
-        "last_report_at": null
+        "audited": 50,
+        "passes": 1,
+        "last_report_at": null,
+        "split": {
+          "safe": 37,
+          "caution": 11,
+          "avoid": 2
+        },
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -472,11 +500,17 @@ const FALLBACK = {
       ],
       "created_at": "2026-12-11T10:55:21+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "audited": null,
-        "passes": null,
-        "last_report_at": null
+        "audited": 50,
+        "passes": 1,
+        "last_report_at": null,
+        "split": {
+          "safe": 41,
+          "caution": 5,
+          "avoid": 4
+        },
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     },
@@ -496,11 +530,17 @@ const FALLBACK = {
       ],
       "created_at": "2026-12-11T10:55:27+02:00",
       "status": "running",
-      "status_ar": "الدفعة الأولى شغالة",
+      "status_ar": "شغال كل ساعة · آخر تقرير الدفعة الأولى",
       "counters": {
-        "audited": null,
-        "passes": null,
-        "last_report_at": null
+        "audited": 56,
+        "passes": 1,
+        "last_report_at": null,
+        "split": {
+          "safe": 37,
+          "caution": 17,
+          "avoid": 2
+        },
+        "source_ar": "من تقرير الدفعة الأولى"
       },
       "file_url": null
     }
@@ -1330,7 +1370,7 @@ function updateLabels() {
 function countersFor(agent) {
   const c = agent.counters || {};
   if (agent.kind === 'audit') {
-    return [['مراجعات', dash(c.audited)], ['دفعات', dash(c.passes)], ['آخر تقرير', timeAr(c.last_report_at)]];
+    return [['اتفحصت', dash(c.audited)], ['دفعات', dash(c.passes)], ['آخر تقرير', timeAr(c.last_report_at)]];
   }
   return [['أدوات متأكد منها', dash(c.kept)], ['دفعات', dash(c.passes)], ['آخر تقرير', timeAr(c.last_report_at)]];
 }
@@ -1341,6 +1381,13 @@ function renderDrawer(agent) {
     const isDash = v === '—';
     return `<div class="cell"><div class="k">${esc(k)}</div><div class="v${isDash ? ' dash' : ''}">${esc(v)}</div></div>`;
   }).join('');
+
+  const sp = (agent.counters || {}).split;
+  const splitHtml = sp
+    ? `<div class="split"><span><b>${ar(sp.safe)}</b> ينفع</span><i>·</i><span><b>${ar(sp.caution)}</b> بحذر</span><i>·</i><span><b>${ar(sp.avoid)}</b> ابعد</span></div>`
+    : '';
+  const srcAr = (agent.counters || {}).source_ar;
+  const srcHtml = srcAr ? `<div class="src">${esc(srcAr)}</div>` : '';
 
   const checks = (agent.checks_ar || []).map((c) => `<li>${esc(c)}</li>`).join('');
   const file = agent.file_url
@@ -1362,6 +1409,8 @@ function renderDrawer(agent) {
       <div class="dsec">
         <h4>الأرقام</h4>
         <div class="grid3">${cells}</div>
+        ${splitHtml}
+        ${srcHtml}
       </div>
       <div class="dsec">
         <h4>شغله</h4>
